@@ -1,0 +1,657 @@
+﻿<Window x:Class="WpfApp8.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:conv="clr-namespace:WpfApp8.Converters"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:WpfApp8"
+        mc:Ignorable="d"
+        Title="RandomizerX3D — Случайный выбор студентов"
+        Height="920" Width="1680"
+        MinHeight="720" MinWidth="1280"
+        WindowStartupLocation="CenterScreen"
+        Background="#0E0E17"
+        FontFamily="Segoe UI, Arial">
+
+    <!-- ============================================================ -->
+    <!-- РЕСУРСЫ: палитра и стили                                     -->
+    <!-- ============================================================ -->
+    <Window.Resources>
+        <conv:BoolToVisibilityConverter x:Key="BoolToVis"/>
+        <SolidColorBrush x:Key="BgBrush"          Color="#0E0E17"/>
+        <SolidColorBrush x:Key="SurfaceBrush"     Color="#171722"/>
+        <SolidColorBrush x:Key="SurfaceAltBrush"  Color="#1E1E2C"/>
+        <SolidColorBrush x:Key="BorderBrush"      Color="#2A2A3C"/>
+        <SolidColorBrush x:Key="TextBrush"        Color="#E8E8F0"/>
+        <SolidColorBrush x:Key="TextMutedBrush"   Color="#8A8AA0"/>
+        <SolidColorBrush x:Key="AccentBrush"      Color="#7C4DFF"/>
+        <SolidColorBrush x:Key="AccentHoverBrush" Color="#9B6DFF"/>
+        <SolidColorBrush x:Key="SuccessBrush"     Color="#3DDC84"/>
+        <SolidColorBrush x:Key="DangerBrush"      Color="#FF4D6D"/>
+        <SolidColorBrush x:Key="WarningBrush"     Color="#FFB020"/>
+
+        <!-- Карточка -->
+        <Style x:Key="CardStyle" TargetType="Border">
+            <Setter Property="Background" Value="{StaticResource SurfaceBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="CornerRadius" Value="12"/>
+            <Setter Property="Padding" Value="16"/>
+        </Style>
+
+        <!-- Заголовок секции -->
+        <Style x:Key="SectionTitle" TargetType="TextBlock">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="FontWeight" Value="SemiBold"/>
+            <Setter Property="Margin" Value="0,0,0,10"/>
+        </Style>
+
+        <!-- Кнопка боковой навигации -->
+        <Style x:Key="NavButton" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextMutedBrush}"/>
+            <Setter Property="FontSize" Value="14"/>
+            <Setter Property="Height" Value="46"/>
+            <Setter Property="Margin" Value="8,2"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="RadioButton">
+                        <Border x:Name="bd" Background="Transparent" CornerRadius="8" Padding="14,0">
+                            <ContentPresenter VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource SurfaceAltBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsChecked" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource AccentBrush}"/>
+                                <Setter Property="Foreground" Value="White"/>
+                                <Setter Property="FontWeight" Value="SemiBold"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Большая кнопка «Крутить» -->
+        <Style x:Key="SpinButton" TargetType="Button">
+            <Setter Property="Foreground" Value="White"/>
+            <Setter Property="FontSize" Value="20"/>
+            <Setter Property="FontWeight" Value="Bold"/>
+            <Setter Property="Height" Value="66"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" CornerRadius="12">
+                            <Border.Background>
+                                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                                    <GradientStop Color="#7C4DFF" Offset="0"/>
+                                    <GradientStop Color="#FF4D6D" Offset="1"/>
+                                </LinearGradientBrush>
+                            </Border.Background>
+                            <Border.Effect>
+                                <DropShadowEffect Color="#7C4DFF" BlurRadius="24" ShadowDepth="0" Opacity="0.55"/>
+                            </Border.Effect>
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.92"/>
+                            </Trigger>
+                            <Trigger Property="IsPressed" Value="True">
+                                <Setter TargetName="bd" Property="RenderTransform">
+                                    <Setter.Value>
+                                        <ScaleTransform ScaleX="0.98" ScaleY="0.98"/>
+                                    </Setter.Value>
+                                </Setter>
+                            </Trigger>
+                            <Trigger Property="IsEnabled" Value="False">
+                                <Setter TargetName="bd" Property="Opacity" Value="0.35"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Вторичная кнопка -->
+        <Style x:Key="SecondaryButton" TargetType="Button">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Height" Value="36"/>
+            <Setter Property="Padding" Value="14,0"/>
+            <Setter Property="Cursor" Value="Hand"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="Button">
+                        <Border x:Name="bd" Background="{StaticResource SurfaceAltBrush}"
+                                BorderBrush="{StaticResource BorderBrush}" BorderThickness="1"
+                                CornerRadius="8" Padding="{TemplateBinding Padding}">
+                            <ContentPresenter HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="BorderBrush" Value="{StaticResource AccentBrush}"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Поле ввода -->
+        <Style x:Key="InputBox" TargetType="TextBox">
+            <Setter Property="Background" Value="{StaticResource SurfaceAltBrush}"/>
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="BorderBrush" Value="{StaticResource BorderBrush}"/>
+            <Setter Property="BorderThickness" Value="1"/>
+            <Setter Property="Padding" Value="10,8"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="CaretBrush" Value="{StaticResource AccentBrush}"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="TextBox">
+                        <Border Background="{TemplateBinding Background}"
+                                BorderBrush="{TemplateBinding BorderBrush}"
+                                BorderThickness="{TemplateBinding BorderThickness}"
+                                CornerRadius="8">
+                            <ScrollViewer x:Name="PART_ContentHost" Margin="{TemplateBinding Padding}"/>
+                        </Border>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Элемент списка студентов -->
+        <Style x:Key="StudentItem" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0"/>
+            <Setter Property="Margin" Value="0,0,0,4"/>
+            <Setter Property="Template">
+                <Setter.Value>
+                    <ControlTemplate TargetType="ListBoxItem">
+                        <Border x:Name="bd" Background="Transparent" CornerRadius="8" Padding="10,8">
+                            <ContentPresenter/>
+                        </Border>
+                        <ControlTemplate.Triggers>
+                            <Trigger Property="IsMouseOver" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="{StaticResource SurfaceAltBrush}"/>
+                            </Trigger>
+                            <Trigger Property="IsSelected" Value="True">
+                                <Setter TargetName="bd" Property="Background" Value="#2A2144"/>
+                            </Trigger>
+                        </ControlTemplate.Triggers>
+                    </ControlTemplate>
+                </Setter.Value>
+            </Setter>
+        </Style>
+
+        <!-- Переключатель режима алгоритма -->
+        <Style x:Key="AlgorithmRadio" TargetType="RadioButton">
+            <Setter Property="Foreground" Value="{StaticResource TextBrush}"/>
+            <Setter Property="FontSize" Value="13"/>
+            <Setter Property="Margin" Value="0,4"/>
+            <Setter Property="Cursor" Value="Hand"/>
+        </Style>
+    </Window.Resources>
+
+    <!-- ============================================================ -->
+    <!-- КОРНЕВОЙ МАКЕТ                                               -->
+    <!-- ============================================================ -->
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="240"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- ======================================================== -->
+        <!-- САЙДБАР                                                   -->
+        <!-- ======================================================== -->
+        <Border Grid.Column="0" Background="#0B0B13"
+                BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,1,0">
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Логотип -->
+                <StackPanel Grid.Row="0" Margin="20,24,20,20">
+                    <StackPanel Orientation="Horizontal">
+                        <Border Width="36" Height="36" CornerRadius="10"
+                                Background="{StaticResource AccentBrush}" Margin="0,0,10,0">
+                            <TextBlock Text="X3" Foreground="White" FontWeight="Bold"
+                                       FontSize="16" HorizontalAlignment="Center"
+                                       VerticalAlignment="Center"/>
+                        </Border>
+                        <StackPanel VerticalAlignment="Center">
+                            <TextBlock Text="Randomizer" Foreground="{StaticResource TextBrush}"
+                                       FontWeight="Bold" FontSize="15"/>
+                            <TextBlock Text="X3D · v1.0" Foreground="{StaticResource TextMutedBrush}"
+                                       FontSize="11"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <!-- Навигация -->
+                
+                <StackPanel Grid.Row="1">
+                    <TextBlock Grid.Row="0" Style="{StaticResource SectionTitle}" Text="Добавить ученника"/>
+                    <TextBox x:Name="AddStudentLastNameTextBox" Grid.Row="1" Style="{StaticResource InputBox}"
+                    Margin="0,0,0,10"/>
+                    <TextBox x:Name="AddStudentFirstTextBox" Grid.Row="2" Style="{StaticResource InputBox}"
+                    Margin="0,0,0,10"/>
+                    <TextBox x:Name="AddStudentMiddleTextBox" Grid.Row="3" Style="{StaticResource InputBox}"
+                    Margin="0,0,0,10"/>
+
+                    <Button Style="{StaticResource SecondaryButton}"
+                        Content="+ Добавить"
+                        Click="AddStudent_ButtonClick" Margin="0,0,8,0"/>
+                </StackPanel>
+
+                <!-- Версия -->
+                <TextBlock Grid.Row="2" Text="© RandomizerX3D"
+                           Foreground="{StaticResource TextMutedBrush}" FontSize="11"
+                           HorizontalAlignment="Center" Margin="0,0,0,16"/>
+            </Grid>
+        </Border>
+
+        <Grid Grid.Column="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+                <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+            
+            <Border Grid.Row="0" Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,0,0,1"
+                    Padding="24,14">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Выбор группы -->
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Группа:" Foreground="{StaticResource TextMutedBrush}"
+                                   VerticalAlignment="Center" Margin="0,0,8,0" FontSize="13"/>
+                        <ComboBox x:Name="GroupComboBox"
+                                  Width="240" Height="36" FontSize="13"
+                                  ItemsSource="{Binding AvailableGroups}"
+                                  SelectedItem="{Binding SelectedGroup}"/>
+                        <Border Background="#1F3A2A" CornerRadius="6" Padding="8,3" Margin="12,0,0,0"
+                                VerticalAlignment="Center">
+                            <TextBlock Text="{Binding AvailableStudentsCount, StringFormat=Доступно: {0}}"
+                                       Foreground="{StaticResource SuccessBrush}" FontSize="12"/>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- Инфо сессии -->
+                    <StackPanel Grid.Column="1" Orientation="Horizontal"
+                                HorizontalAlignment="Center" VerticalAlignment="Center">
+                        <TextBlock Text="Сессия:" Foreground="{StaticResource TextMutedBrush}"
+                                   FontSize="13" Margin="0,0,6,0"/>
+                        <TextBlock Text="{Binding SessionStatus}" Foreground="{StaticResource TextBrush}"
+                                   FontSize="13" FontWeight="SemiBold"/>
+                    </StackPanel>
+
+                    <!-- Кнопки сессии -->
+                    <StackPanel Grid.Column="2" Orientation="Horizontal">
+                        <Button Style="{StaticResource SecondaryButton}"
+                                Content="✓ Все присутствуют"
+                                Command="{Binding MarkAllPresentCommand}" Margin="0,0,8,0"/>
+                        <Button Style="{StaticResource SecondaryButton}"
+                                Content="↺ Сбросить сессию"
+                                Command="{Binding ResetSessionCommand}"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <Grid Grid.Row="1" Margin="20">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="320"/>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="340"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- ============ ЛЕВАЯ: СПИСОК СТУДЕНТОВ ============ -->
+                <Border Grid.Column="0" Style="{StaticResource CardStyle}" Margin="0,0,16,0">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <TextBlock Grid.Row="0" Style="{StaticResource SectionTitle}"
+                                   Text="Участники"/>
+
+                        <!-- Поиск -->
+                        <TextBox Grid.Row="1" Style="{StaticResource InputBox}"
+                                 Margin="0,0,0,10"
+                                 Text="{Binding SearchQuery, UpdateSourceTrigger=PropertyChanged}"
+                                 ToolTip="Поиск по ФИО"/>
+
+                        <!-- Список -->
+                        <ListBox Grid.Row="2" Background="Transparent" BorderThickness="0"
+                                 ItemContainerStyle="{StaticResource StudentItem}"
+                                 ItemsSource="{Binding FilteredStudents}"
+                                 ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                            <ListBox.ItemTemplate>
+                                <DataTemplate>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+
+                                        <!-- Присутствие -->
+                                        <CheckBox Grid.Column="0" VerticalAlignment="Center"
+                                                  IsChecked="{Binding IsPresent}"
+                                                  Margin="0,0,10,0"/>
+
+                                        <!-- ФИО + статус -->
+                                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                            <TextBlock Text="{Binding FullName}"
+                                                       Foreground="{StaticResource TextBrush}"
+                                                       FontSize="13" FontWeight="SemiBold"
+                                                       TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Text="{Binding GroupName}"
+                                                       Foreground="{StaticResource TextMutedBrush}"
+                                                       FontSize="11"/>
+                                        </StackPanel>
+
+                                        <!-- Индикатор исключения -->
+                                        <Border Grid.Column="2" CornerRadius="6" Padding="6,2"
+                                                VerticalAlignment="Center"
+                                                Background="#3A1F26"
+                                                Visibility="{Binding IsExcluded, Converter={StaticResource BoolToVis}}">
+                                            <TextBlock Text="⏸" Foreground="{StaticResource DangerBrush}"
+                                                       FontSize="11"/>
+                                        </Border>
+                                    </Grid>
+                                </DataTemplate>
+                            </ListBox.ItemTemplate>
+                        </ListBox>
+
+                        <!-- Статистика -->
+                        <Border Grid.Row="3" Background="{StaticResource SurfaceAltBrush}"
+                                CornerRadius="8" Padding="10" Margin="0,10,0,0">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0">
+                                    <TextBlock Text="Присутствуют"
+                                               Foreground="{StaticResource TextMutedBrush}" FontSize="11"/>
+                                    <TextBlock Text="{Binding PresentCount}"
+                                               Foreground="{StaticResource SuccessBrush}"
+                                               FontSize="18" FontWeight="Bold"/>
+                                </StackPanel>
+                            </Grid>
+                        </Border>
+                    </Grid>
+                </Border>
+
+                <!-- ============ ЦЕНТР: КОЛЕСО РУЛЕТКИ ============ -->
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Карточка колеса -->
+                    <Border Grid.Row="0" Style="{StaticResource CardStyle}" Padding="20">
+                        <Grid>
+                            <!-- Колесо -->
+                            <Grid x:Name="WheelArea" Width="560" Height="560"
+                                  HorizontalAlignment="Center" VerticalAlignment="Center">
+
+                                <!-- Внешнее кольцо -->
+                                <Ellipse Width="560" Height="560"
+                                         Stroke="#2A2A40" StrokeThickness="10"
+                                         Fill="#1A1A28">
+                                    <Ellipse.Effect>
+                                        <DropShadowEffect Color="#7C4DFF" BlurRadius="40"
+                                                          ShadowDepth="0" Opacity="0.25"/>
+                                    </Ellipse.Effect>
+                                </Ellipse>
+
+                                <!-- Вращающийся контейнер -->
+                                <Grid x:Name="WheelRotator" Width="500" Height="500"
+                                      RenderTransformOrigin="0.5,0.5">
+                                    <Grid.RenderTransform>
+                                        <RotateTransform x:Name="WheelRotate" Angle="0"/>
+                                    </Grid.RenderTransform>
+
+                                    <!-- Секторы (генерируются WheelSectorViewModel) -->
+                                    <ItemsControl ItemsSource="{Binding WheelSectors}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <Grid Width="500" Height="500"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <Path Data="{Binding Geometry}"
+                                                      Fill="{Binding FillBrush}"
+                                                      Stroke="#12121C"
+                                                      StrokeThickness="1"/>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <!-- Подписи секторов -->
+                                    <ItemsControl ItemsSource="{Binding WheelSectors}">
+                                        <ItemsControl.ItemsPanel>
+                                            <ItemsPanelTemplate>
+                                                <Canvas Width="500" Height="500"/>
+                                            </ItemsPanelTemplate>
+                                        </ItemsControl.ItemsPanel>
+                                        <ItemsControl.ItemContainerStyle>
+                                            <Style TargetType="ContentPresenter">
+                                                <Setter Property="Canvas.Left" Value="{Binding LabelX}"/>
+                                                <Setter Property="Canvas.Top" Value="{Binding LabelY}"/>
+                                            </Style>
+                                        </ItemsControl.ItemContainerStyle>
+                                        <ItemsControl.ItemTemplate>
+                                            <DataTemplate>
+                                                <TextBlock Text="{Binding Label}"
+                       Foreground="White"
+                       FontSize="12"
+                       FontWeight="SemiBold"
+                       RenderTransformOrigin="0.5,0.5">
+                                                    <TextBlock.RenderTransform>
+                                                        <RotateTransform Angle="{Binding LabelAngle}"/>
+                                                    </TextBlock.RenderTransform>
+                                                </TextBlock>
+                                            </DataTemplate>
+                                        </ItemsControl.ItemTemplate>
+                                    </ItemsControl>
+
+                                    <!-- Ступица -->
+                                    <Ellipse Width="90" Height="90"
+                                             Fill="#0E0E17"
+                                             Stroke="#3A3A50" StrokeThickness="3"/>
+                                    <TextBlock Text="X3D" Foreground="{StaticResource AccentBrush}"
+                                               FontWeight="Bold" FontSize="20"
+                                               HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                </Grid>
+
+                                <!-- Указатель сверху -->
+                                <Polygon Points="0,0 40,0 20,50"
+                                         Fill="{StaticResource DangerBrush}"
+                                         Stroke="White" StrokeThickness="2"
+                                         HorizontalAlignment="Center" VerticalAlignment="Top"
+                                         Margin="0,-14,0,0">
+                                    <Polygon.Effect>
+                                        <DropShadowEffect Color="#FF4D6D" BlurRadius="20"
+                                                          ShadowDepth="0" Opacity="0.8"/>
+                                    </Polygon.Effect>
+                                </Polygon>
+                            </Grid>
+
+                            <!-- Оверлей результата -->
+                            <Border x:Name="ResultOverlay"
+                                    Background="#CC0E0E17" CornerRadius="14"
+                                    Visibility="{Binding HasResult, Converter={StaticResource BoolToVis}}"
+                                    Width="420" Height="200"
+                                    HorizontalAlignment="Center" VerticalAlignment="Center">
+                                <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                                    <TextBlock Text="ВЫБРАН"
+                                               Foreground="{StaticResource TextMutedBrush}"
+                                               FontSize="14" FontWeight="SemiBold"
+                                               HorizontalAlignment="Center"/>
+                                    <TextBlock Text="{Binding SelectedStudentFullName}"
+                                               Foreground="White" FontSize="42" FontWeight="Bold"
+                                               HorizontalAlignment="Center" TextAlignment="Center"
+                                               TextWrapping="Wrap" MaxWidth="380" Margin="0,8"/>
+                                    <TextBlock Text="{Binding SelectedStudentGroup}"
+                                               Foreground="{StaticResource AccentBrush}"
+                                               FontSize="18" HorizontalAlignment="Center"/>
+                                </StackPanel>
+                            </Border>
+                        </Grid>
+                    </Border>
+
+                    <!-- Кнопка «Крутить» -->
+                    <Button Grid.Row="1" Style="{StaticResource SpinButton}"
+                            Margin="0,16,0,0"
+                            Content="🎲  КРУТИТЬ"
+                            Command="{Binding SpinCommand}"
+                            IsEnabled="{Binding CanSpin}"/>
+                </Grid>
+
+                <!-- ============ ПРАВАЯ: НАСТРОЙКИ + ВЕРОЯТНОСТИ ============ -->
+                <Border Grid.Column="2" Style="{StaticResource CardStyle}" Margin="16,0,0,0">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+
+                            <!-- Режим выбора -->
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="Режим выбора"/>
+                            <StackPanel Margin="0,0,0,16">
+                                <RadioButton Style="{StaticResource AlgorithmRadio}"
+                                             Content="Один студент" GroupName="Mode"
+                                             IsChecked="{Binding IsSingleMode}"/>
+                                <RadioButton Style="{StaticResource AlgorithmRadio}"
+                                             Content="Несколько студентов" GroupName="Mode"
+                                             IsChecked="{Binding IsMultipleMode}"/>
+                                <RadioButton Style="{StaticResource AlgorithmRadio}"
+                                             Content="Случайная очередь" GroupName="Mode"
+                                             IsChecked="{Binding IsQueueMode}"/>
+                            </StackPanel>
+
+                            <!-- Количество -->
+                            <Grid Margin="0,0,0,16"
+                                  Visibility="{Binding IsMultipleMode, Converter={StaticResource BoolToVis}}">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <TextBlock Text="Сколько выбрать:" VerticalAlignment="Center"
+                                           Foreground="{StaticResource TextBrush}" FontSize="13"/>
+                                <TextBox Grid.Column="1" Width="70" TextAlignment="Center"
+                                         Style="{StaticResource InputBox}"
+                                         Text="{Binding SelectionCount}"/>
+                            </Grid>
+
+                            <!-- Алгоритм -->
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="Алгоритм"/>
+                            <StackPanel Margin="0,0,0,16">
+                                <RadioButton Style="{StaticResource AlgorithmRadio}"
+                                             Content="Равномерный" GroupName="Algo"
+                                             IsChecked="{Binding IsUniform}"/>
+                                <RadioButton Style="{StaticResource AlgorithmRadio}"
+                                             Content="Адаптивный (по истории)" GroupName="Algo"
+                                             IsChecked="{Binding IsAdaptive}"/>
+                            </StackPanel>
+
+                            <!-- Ограничения -->
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="Ограничения"/>
+                            <StackPanel Margin="0,0,0,16">
+                                <CheckBox Content="Запрет последовательных повторений"
+                                          Foreground="{StaticResource TextBrush}" FontSize="13"
+                                          IsChecked="{Binding BanConsecutiveRepeats}"/>
+                                <CheckBox Content="Отключить анимацию (быстрый режим)"
+                                          Foreground="{StaticResource TextBrush}" FontSize="13"
+                                          Margin="0,6,0,0"
+                                          IsChecked="{Binding FastMode}"/>
+                            </StackPanel>
+
+                            <!-- Вероятности -->
+                            <TextBlock Style="{StaticResource SectionTitle}" Text="Вероятности"/>
+                            <ItemsControl ItemsSource="{Binding Probabilities}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Grid Margin="0,2">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="70"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBlock Text="{Binding Name}"
+                                                       Foreground="{StaticResource TextBrush}"
+                                                       FontSize="12" TextTrimming="CharacterEllipsis"/>
+                                            <TextBlock Grid.Column="1" Text="{Binding Probability, StringFormat={}{0:P1}}"
+                                                       Foreground="{StaticResource AccentBrush}"
+                                                       FontSize="12" TextAlignment="Right"/>
+                                        </Grid>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+
+                            <Button Style="{StaticResource SecondaryButton}"
+                                    Content="↺ Сбросить веса"
+                                    Command="{Binding ResetWeightsCommand}"
+                                    HorizontalAlignment="Stretch" Margin="0,12,0,0"/>
+
+                            <!-- Разделитель -->
+                            <Border Height="1" Background="{StaticResource BorderBrush}"
+                                    Margin="0,16,0,16"/>
+
+                            <!-- История последних розыгрышей -->
+                            <TextBlock Style="{StaticResource SectionTitle}"
+                                       Text="Последние розыгрыши"/>
+                            <ItemsControl ItemsSource="{Binding RecentDraws}">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <Border Background="{StaticResource SurfaceAltBrush}"
+                                                CornerRadius="6" Padding="8,4" Margin="0,2">
+                                            <TextBlock Text="{Binding}"
+                                                       Foreground="{StaticResource TextBrush}"
+                                                       FontSize="12"/>
+                                        </Border>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </StackPanel>
+                    </ScrollViewer>
+                </Border>
+            </Grid>
+
+            <Border Grid.Row="2" Background="{StaticResource SurfaceBrush}"
+                    BorderBrush="{StaticResource BorderBrush}" BorderThickness="0,1,0,0"
+                    Padding="24,8">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding StatusMessage}"
+                               Foreground="{StaticResource TextMutedBrush}" FontSize="12"
+                               VerticalAlignment="Center"/>
+                    <TextBlock Grid.Column="1"
+                               Text="{Binding LastSaveTime, StringFormat=Сохранено: {0:HH:mm:ss}}"
+                               Foreground="{StaticResource TextMutedBrush}" FontSize="12"/>
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
